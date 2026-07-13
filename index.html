@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stella — AI Assistant</title>
+    <meta name="description" content="Stella: your personal AI voice assistant.">
+
+    <link rel="shortcut icon" href="assets/vendor/textlate/img/images.jpeg" type="image/x-icon">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- TextLite animation -->
+    <link rel="stylesheet" href="assets/vendor/textlate/animate.css">
+
+    <!-- Stella styles -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Modernizr (particle canvas) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js"></script>
+</head>
+
+<body>
+
+    <!-- ════════════════════════════════════════
+         BACKGROUND — orb particle animation
+    ════════════════════════════════════════════ -->
+    <div class="bg-orb">
+        <canvas id="canvasOne" width="700" height="500"></canvas>
+        <div id="JarvisHood">
+            <div class="square">
+                <span class="circle"></span>
+                <span class="circle"></span>
+                <span class="circle"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SiriWave fullscreen overlay (voice states) -->
+    <section id="SiriWave" hidden aria-live="polite">
+        <div class="siri-wrapper">
+            <p class="siri-message">Hello, I am Stella</p>
+            <div id="siri-container"></div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         MAIN CHAT PANEL — centered, always visible
+    ════════════════════════════════════════════ -->
+    <div id="chat-panel" class="chat-panel" role="main">
+
+        <!-- Header -->
+        <div class="chat-panel-header">
+            <div class="profile-chip">
+                <img src="assets/images/images.jpeg" alt="Avatar" id="profileAvatar" class="profile-chip-photo">
+                <div>
+                    <p id="profileNameDisplay" class="mb-0 fw-semibold">Stella</p>
+                    <small id="profileStatusBadge" class="stella-status">● Online</small>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="HistoryBtn" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling"
+                    title="Chat history" aria-label="Chat history">
+                    <i class="bi bi-clock-history"></i>
+                </button>
+                <button class="icon-btn" id="SettingsBtn" data-bs-toggle="offcanvas" data-bs-target="#settingsOffcanvas"
+                    title="Settings" aria-label="Settings">
+                    <i class="bi bi-gear"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="chat-thread" class="chat-thread" role="list">
+            <!-- Welcome state (hidden once first message sent) -->
+            <div id="welcome-state" class="welcome-state">
+                <div class="welcome-orb">✨</div>
+                <h2 class="welcome-title">Hello, I'm Stella</h2>
+                <p class="welcome-sub">Your personal AI assistant. Ask me anything.</p>
+                <div class="suggestion-chips" id="suggestion-chips">
+                    <button class="chip" data-query="What time is it?">🕐 Current time</button>
+                    <button class="chip" data-query="Tell me a joke">😄 Tell a joke</button>
+                    <button class="chip" data-query="Open YouTube">📺 Open YouTube</button>
+                    <button class="chip" data-query="What can you do?">❓ Help</button>
+                    <button class="chip" data-query="Search for today's news">🌐 Today's news</button>
+                    <button class="chip" data-query="Open ChatGPT">🤖 Open ChatGPT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input bar — fixed at bottom of chat panel -->
+        <div class="chat-input-bar">
+            <input type="text" id="chatbox" class="chat-input" placeholder="Type a message…" autocomplete="off"
+                aria-label="Message Stella">
+            <button id="MicBtn" class="input-btn mic-btn" type="button" title="Speak" aria-label="Speak">
+                <i class="bi bi-mic-fill"></i>
+            </button>
+            <button id="SendBtn" class="input-btn send-btn" type="button" title="Send" aria-label="Send">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </div>
+
+    </div>
+    <!-- /chat-panel -->
+
+
+    <!-- ════════════════════════════════════════
+         OFFCANVAS — Chat History
+    ════════════════════════════════════════════ -->
+    <div class="offcanvas offcanvas-end text-bg-dark" data-bs-scroll="true" tabindex="-1" id="offcanvasScrolling"
+        aria-labelledby="chatHistoryLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="chatHistoryLabel"><i class="bi bi-clock-history me-2"></i>Chat History</h5>
+            <div class="d-flex gap-2 align-items-center">
+                <button id="ClearHistoryBtn" class="btn btn-sm btn-danger" title="Clear all history">
+                    <i class="bi bi-trash3"></i> Clear All
+                </button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                    aria-label="Close"></button>
+            </div>
+        </div>
+        <div class="offcanvas-body chat-canvas" id="chat-canvas-body" role="list">
+            <p class="text-center text-muted mb-0">No chats yet. Say something to get started.</p>
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════
+         OFFCANVAS — Settings
+    ════════════════════════════════════════════ -->
+    <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="settingsOffcanvas"
+        aria-labelledby="settingsLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="settingsLabel"><i class="bi bi-gear me-2"></i>Settings</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="nav nav-pills mb-3" id="settingsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile-pane"
+                        type="button" role="tab">Profile</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="about-tab" data-bs-toggle="tab" data-bs-target="#about-pane"
+                        type="button" role="tab">About</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="help-tab" data-bs-toggle="tab" data-bs-target="#help-pane"
+                        type="button" role="tab">Help</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact-pane"
+                        type="button" role="tab">Contact</button>
+                </li>
+            </ul>
+            <div class="tab-content">
+                <!-- Profile -->
+                <div class="tab-pane fade show active" id="profile-pane" role="tabpanel">
+                    <form id="profileForm">
+                        <div class="profile-photo-uploader mb-3">
+                            <img src="assets/images/images.jpeg" id="profileImagePreview" alt="Profile photo">
+                            <input type="file" id="profileImageInput" accept="image/*" class="visually-hidden">
+                            <label class="upload-btn" for="profileImageInput">Change Photo</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="profileName" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="profileName" placeholder="Your name">
+                        </div>
+                        <div class="mb-3">
+                            <label for="profileEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="profileEmail" placeholder="name@email.com">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Save Profile</button>
+                    </form>
+                </div>
+                <!-- About -->
+                <div class="tab-pane fade" id="about-pane" role="tabpanel">
+                    <h6>About Stella</h6>
+                    <p class="text-muted">Stella is your personal AI voice assistant. Ask questions, search
+                        the web, open sites or apps, calculate math, and more.</p>
+                    <a href="aboutus.html" class="btn btn-outline-light btn-sm mt-2">Open About Page</a>
+                </div>
+                <!-- Help -->
+                <div class="tab-pane fade" id="help-pane" role="tabpanel">
+                    <h6>What can Stella do?</h6>
+                    <ul class="list-unstyled text-muted small">
+                        <li>🕐 <b>Time &amp; Date</b> — "What time is it?"</li>
+                        <li>🌤 <b>Weather</b> — "Weather in Mumbai"</li>
+                        <li>🔍 <b>Search</b> — "Search for Python"</li>
+                        <li>📺 <b>YouTube</b> — "Watch Coldplay" / "Search YouTube for lo-fi"</li>
+                        <li>🌐 <b>Open sites</b> — "Open Gmail" / "Open ChatGPT"</li>
+                        <li>📖 <b>Info</b> — "Tell me about Einstein"</li>
+                        <li>🧮 <b>Math</b> — "Calculate 25 × 48"</li>
+                        <li>🗺 <b>Maps</b> — "Directions to Taj Mahal"</li>
+                        <li>😄 <b>Jokes</b> — "Tell me a joke"</li>
+                        <li>🖥 <b>Apps</b> — "Open Notepad" / "Open Calculator"</li>
+                        <li>💬 <b>Chat</b> — "Hello" / "How are you?"</li>
+                    </ul>
+                </div>
+                <!-- Contact -->
+                <div class="tab-pane fade" id="contact-pane" role="tabpanel">
+                    <h6>Contact Us</h6>
+                    <p class="text-muted mb-1">Mail: support@stella.ai</p>
+                    <p class="text-muted mb-1">Phone: +91 8080 123 456</p>
+                    <a href="contact.html" class="btn btn-outline-light btn-sm mt-2">Open Contact Form</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════
+         SCRIPTS  (order matters)
+         1. jQuery (single, v3)
+         2. jQuery UI
+         3. Bootstrap JS
+         4. SiriWave
+         5. TextLate plugins
+         6. Particle canvas (script.js)
+         7. Eel bridge
+         8. main.js  (SiriWave init + text animation)
+         9. controller.js (must be last)
+    ════════════════════════════════════════════ -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/siriwave/dist/siriwave.umd.min.js"></script>
+    <script src="assets/vendor/textlate/jquery.filetext.js"></script>
+    <script src="assets/vendor/textlate/jquery.lettering.js"></script>
+    <script src="http://jschr.github.io/textillate/jquery.textillate.js"></script>
+    <script src="script.js"></script>
+    <script src="/eel.js"></script>
+    <script src="main.js"></script>
+    <script src="controller.js"></script>
+
+</body>
+
+</html>
